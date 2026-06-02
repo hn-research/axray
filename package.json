@@ -1,6 +1,6 @@
 {
   "name": "ax-ray",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See what your AI agents can actually do. Discover trustworthy MCP servers and agent-client surfaces, surface risky ones, and get publisher-grounded remediation.",
   "bin": {
     "ax-ray": "dist/cli.js"
