@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- **Zed** discovery: read `~/.config/zed/settings.json` (`context_servers`), normalizing both the nested `command: { path, args, env }` form and the flat form to `ServerSpec`. (#5, thanks @fudujiji)
+- **VS Code** native MCP discovery: global `<app config>/User/mcp.json` and project `.vscode/mcp.json` (top-level `servers` key), across Code, Code – Insiders, and VSCodium. (#6, thanks @rzigante)
+- Config loading now tolerates **JSONC** (comments + trailing commas) via a small string-aware stripper in `readJsonIfExists` — required for Zed and VS Code, whose config files ship with comments by default. Strict JSON is unaffected, so every existing client benefits too.
+
 ## 0.1.2
 
 - Windows support. All clients that live under an OS app-data directory (Claude Desktop, DXT extensions, Cursor settings, Cline across VS Code-family hosts) now resolve on Windows via `%APPDATA%`; previously they were silently skipped off macOS/Linux.
