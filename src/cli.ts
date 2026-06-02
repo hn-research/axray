@@ -67,6 +67,7 @@ const CLIENT_MATRIX: { id: string; label: string }[] = [
   { id: "claude-code", label: "Claude Code" },
   { id: "cline", label: "Cline (VS Code ext)" },
   { id: "continue", label: "Continue.dev" },
+  { id: "vscode", label: "VS Code native MCP" },
   { id: "zed", label: "Zed" },
 ];
 
