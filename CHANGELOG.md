@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- **`--submit` (opt-in):** contribute your scan's anonymized findings to the public registry at [axregistry.com](https://axregistry.com). Sends, per server, only identity material (package hints / a cmd hash), transport, env KEY **names**, which checks fired, positive flags, grade, and (deep mode) a tool-surface hash — never a command, argument, env value, path, secret, or anything identifying. A rotating anonymous install token (stored at `~/.config/ax-ray/install.json`) lets the registry de-duplicate and k-anonymity-count contributions without knowing who or which machine. Never silent: nothing is sent unless you pass `--submit`. Prints the resulting registry page URLs on success.
+- `--registry <url>` to override the ingest endpoint (default `https://axregistry.com/api/ingest`); also honored via `AXRAY_REGISTRY_URL`.
+
 ## 0.2.0
 
 - **Zed** discovery: read `~/.config/zed/settings.json` (`context_servers`), normalizing both the nested `command: { path, args, env }` form and the flat form to `ServerSpec`. (#5, thanks @fudujiji)

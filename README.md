@@ -37,6 +37,20 @@ scoring formula, and the check catalog. See
 [CONTRIBUTING.md](./CONTRIBUTING.md) to add a new client adapter or
 check.
 
+## Contribute findings (opt-in)
+
+```sh
+npx ax-ray --submit
+```
+
+Adds your scan's **anonymized** findings to the public registry at
+[axregistry.com](https://axregistry.com): per server, only identity material,
+transport, env key **names**, which checks fired, and flags — never a command,
+argument, env value, path, secret, or anything identifying. It's never silent
+(only on `--submit`) and de-duplicated via a rotating anonymous token, so the
+registry can show community reliability/permission profiles (k-anonymized,
+shown at 5+ contributors) without knowing who or which machine.
+
 ## Usage
 
 ```sh

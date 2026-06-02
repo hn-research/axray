@@ -22,6 +22,7 @@ import { fetchEnrichments } from "./enrichments/index.js";
 import { analyze } from "./engine/index.js";
 import { getDemoInputs } from "./demo.js";
 import { introspectServers } from "./introspect/index.js";
+import { submitFindings } from "./submit.js";
 import type {
   CapabilityTrust,
   Finding,
@@ -59,6 +60,8 @@ interface ScanOpts {
   verbose: boolean;
   debug: boolean;
   howToFix: boolean;
+  submit: boolean;
+  registry?: string;
 }
 
 const CLIENT_MATRIX: { id: string; label: string }[] = [
@@ -141,6 +144,8 @@ program
   .option("-v, --verbose", "append a SCAN COVERAGE section showing what was looked at", false)
   .option("--debug", "additionally list config-shaped files near our targets that ax-ray did NOT read (helps spot vendor-added configs)", false)
   .option("--how-to-fix", "append expanded, per-finding remediation including safer-mode hints derived from each server's user_config", false)
+  .option("--submit", "opt-in: contribute anonymized findings (finding ids, flags, env key names — never values) to the public registry at axregistry.com", false)
+  .option("--registry <url>", "override the registry ingest endpoint (default: https://axregistry.com/api/ingest)")
   .action(async (opts: ScanOpts) => {
     if (opts.demo) {
       const demo = getDemoInputs();
@@ -241,6 +246,13 @@ program
           `  ${introspectFailures.size} server${introspectFailures.size === 1 ? "" : "s"} failed to respond: ${[...introspectFailures.keys()].join(", ")}`,
         ),
       );
+    }
+
+    // Opt-in contribution to the public registry (never silent — only on --submit).
+    if (opts.submit) {
+      const submitOpts: { registry?: string } = {};
+      if (opts.registry) submitOpts.registry = opts.registry;
+      await submitFindings(result, servers, toolsByServer, submitOpts);
     }
 
     if (opts.json) {
