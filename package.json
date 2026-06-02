@@ -1,10 +1,14 @@
 {
   "name": "ax-ray",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "See what your AI agents can actually do. Discover trustworthy MCP servers and agent-client surfaces, surface risky ones, and get publisher-grounded remediation.",
-  "bin": { "ax-ray": "dist/cli.js" },
+  "bin": {
+    "ax-ray": "dist/cli.js"
+  },
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/cli.ts",
@@ -27,8 +31,13 @@
   ],
   "license": "Apache-2.0",
   "author": "Abhishek Goswami",
-  "repository": { "type": "git", "url": "git+https://github.com/hn-research/axray.git" },
-  "bugs": { "url": "https://github.com/hn-research/axray/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hn-research/axray.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hn-research/axray/issues"
+  },
   "homepage": "https://github.com/hn-research/axray#readme",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
@@ -42,5 +51,10 @@
     "tsx": "^4.0.0",
     "typescript": "^5.5.0"
   },
-  "files": ["dist", "README.md", "LICENSE", "SECURITY.md"]
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ]
 }
