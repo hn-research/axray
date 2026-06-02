@@ -87,3 +87,5 @@ node --test --import tsx ./tests/*.test.ts   # tests
 ## Commit style
 
 One-line subject summarizing the change in functional/technical terms. No bullets, no trailers, no co-author lines.
+
+Please commit with the email that's on your GitHub account (or GitHub's `you@users.noreply.github.com` form) so you get contributor credit. Commits authored with an unrecognized email show as a plain name and don't appear in the Contributors list. You can add/verify emails under GitHub → Settings → Emails; GitHub re-attributes past commits once the address is on your account.
