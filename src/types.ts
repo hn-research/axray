@@ -69,6 +69,17 @@ export interface ToolInfo {
   inputSchema?: object;
 }
 
+/** One entry of the per-server tool inventory (SPEC section 7). */
+export interface ToolInventoryEntry {
+  name: string;
+  /** "sha256:<hex>" of the tool description. The description itself is not stored. */
+  descriptionHash: string;
+  /** Where the tool list came from: a static manifest or a live tools/list call. */
+  source: "manifest" | "live";
+  /** IDs of deep (D*) findings that mention this tool. */
+  findingIds: string[];
+}
+
 export interface Finding {
   id: string; // "S1", "D1", ...
   severity: Severity;
@@ -95,6 +106,8 @@ export interface ServerTrust {
   grade: Grade;
   positiveFlags: PositiveFlag[];
   findings: Finding[];
+  /** Tools this server exposes. Empty when no tool list was available. */
+  tools: ToolInventoryEntry[];
 }
 
 export interface SummaryCounts {
@@ -113,6 +126,8 @@ export interface ScanSummary {
 }
 
 export interface ScanResult {
+  /** ax-ray version that produced this result (from package.json). */
+  scannerVersion: string;
   scannedAt: string;
   mode: "static" | "deep";
   servers: ServerSpec[];
