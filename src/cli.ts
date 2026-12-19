@@ -154,6 +154,7 @@ program
         enrichments: demo.enrichments,
         capabilities: demo.capabilities,
         mode: opts.connect ? "deep" : "static",
+        scannerVersion: pkgVersion,
       });
       if (opts.json) {
         process.stdout.write(JSON.stringify(result, null, 2) + "\n");
@@ -182,12 +183,19 @@ program
 
     if (servers.length === 0 && capabilities.length === 0) {
       if (opts.json) {
+        const empty = analyze([], undefined, {
+          mode: opts.connect ? "deep" : "static",
+          scannerVersion: pkgVersion,
+        });
         process.stdout.write(
-          JSON.stringify({
-            servers: [],
-            capabilities: [],
-            note: "no MCP configs and no Claude Code / Cursor capability configs found",
-          }) + "\n",
+          JSON.stringify(
+            {
+              ...empty,
+              note: "no MCP configs and no Claude Code / Cursor capability configs found",
+            },
+            null,
+            2,
+          ) + "\n",
         );
       } else {
         console.log("");
@@ -210,6 +218,8 @@ program
     // introspection from --connect overrides per-server on merge.
     let toolsByServer: Map<string, ToolInfo[]> | undefined =
       manifestTools.size > 0 ? new Map(manifestTools) : undefined;
+    const toolSources = new Map<string, "manifest" | "live">();
+    for (const k of manifestTools.keys()) toolSources.set(k, "manifest");
     let introspectFailures: Map<string, string> | undefined;
     if (opts.connect && servers.length > 0) {
       const stdioCount = servers.filter((s) => s.transport === "stdio").length;
@@ -228,7 +238,10 @@ program
         concurrency: 4,
       });
       if (!toolsByServer) toolsByServer = new Map();
-      for (const [k, v] of introspect.toolsByServer) toolsByServer.set(k, v);
+      for (const [k, v] of introspect.toolsByServer) {
+        toolsByServer.set(k, v);
+        toolSources.set(k, "live");
+      }
       if (introspect.failures.size > 0) introspectFailures = introspect.failures;
     }
 
@@ -236,7 +249,14 @@ program
       enrichments?: typeof enrichments;
       capabilities: typeof capabilities;
       mode: "static" | "deep";
-    } = { capabilities, mode: opts.connect ? "deep" : "static" };
+      scannerVersion: string;
+      toolSources: Map<string, "manifest" | "live">;
+    } = {
+      capabilities,
+      mode: opts.connect ? "deep" : "static",
+      scannerVersion: pkgVersion,
+      toolSources,
+    };
     if (enrichments) analyzeOpts.enrichments = enrichments;
     const result = analyze(servers, toolsByServer, analyzeOpts);
 

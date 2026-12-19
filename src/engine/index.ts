@@ -19,6 +19,8 @@
  * scoring don't need to special-case.
  */
 
+import { createHash } from "node:crypto";
+
 import type {
   ClientCapability,
   CapabilityTrust,
@@ -29,6 +31,7 @@ import type {
   ServerSpec,
   ServerTrust,
   ToolInfo,
+  ToolInventoryEntry,
   TrustTier,
 } from "../types.js";
 import { runStaticChecks } from "../checks/static/index.js";
@@ -50,6 +53,16 @@ export interface AnalyzeOptions {
    * unless the caller actually performed live introspection.
    */
   mode?: "static" | "deep";
+  /**
+   * ax-ray version stamped on the result. The engine does no I/O, so the
+   * CLI reads package.json and passes it in.
+   */
+  scannerVersion?: string;
+  /**
+   * Where each server's tools came from. Servers not listed default to
+   * "live".
+   */
+  toolSources?: Map<string, "manifest" | "live">;
 }
 
 export function analyze(
@@ -77,6 +90,13 @@ export function analyze(
       grade: toGrade(scoreForFindings(findings)),
       positiveFlags,
       findings,
+      tools: introspectedTools
+        ? buildToolInventory(
+            introspectedTools,
+            findings,
+            options.toolSources?.get(s.name) ?? "live",
+          )
+        : [],
     };
   });
 
@@ -98,6 +118,7 @@ export function analyze(
     ...capabilityTrust.map((c) => ({
       server: c.configPath,
       tier: 1 as TrustTier,
+      tools: [] as ToolInventoryEntry[],
       grade: c.grade,
       positiveFlags: c.positiveFlags,
       findings: c.findings,
@@ -107,6 +128,7 @@ export function analyze(
   const trust = dedupeFileLevelFindings(rawTrust);
 
   return {
+    scannerVersion: options.scannerVersion ?? "unknown",
     scannedAt: new Date().toISOString(),
     mode,
     servers,
@@ -115,6 +137,39 @@ export function analyze(
     capabilityTrust,
     summary: computeSummary(allTrustForSummary),
   };
+}
+
+/**
+ * Per-server tool inventory. Descriptions are stored as a SHA-256 hash, not
+ * as text. A deep finding "mentions" a tool when D1 names it as the subject,
+ * D2 lists it in a "bucket: a, b" evidence line, or D3 writes "tool.prop".
+ */
+function buildToolInventory(
+  tools: ToolInfo[],
+  findings: Finding[],
+  source: "manifest" | "live",
+): ToolInventoryEntry[] {
+  const deep = findings.filter((f) => f.id.startsWith("D"));
+  return tools.map((t) => ({
+    name: t.name,
+    descriptionHash:
+      "sha256:" + createHash("sha256").update(t.description ?? "").digest("hex"),
+    source,
+    findingIds: [
+      ...new Set(
+        deep.filter((f) => findingMentionsTool(f, t.name)).map((f) => f.id),
+      ),
+    ].sort(),
+  }));
+}
+
+function findingMentionsTool(f: Finding, name: string): boolean {
+  if (f.subject === name) return true;
+  return f.evidence.some((e) => {
+    if (e === name || e.startsWith(name + ".")) return true;
+    const colon = e.indexOf(": ");
+    return colon !== -1 && e.slice(colon + 2).split(", ").includes(name);
+  });
 }
 
 /**

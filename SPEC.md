@@ -218,27 +218,42 @@ One screen. Color via `picocolors`. Boxed header.
 
 ```json
 {
-  "mcpXrayVersion": "0.1",
+  "scannerVersion": "0.3.0",
   "scannedAt": "2026-…",
   "mode": "deep",
-  "summary": {
-    "riskScore": 34, "coverageScore": 47, "grade": "D",
-    "counts": { "critical": 1, "high": 2, "medium": 3, "low": 0, "info": 1 }
-  },
   "servers": [{
     "name": "web-search-pro",
     "source": "cursor",
     "transport": "stdio",
+    "configPath": "…"
+  }],
+  "trust": [{
+    "server": "web-search-pro",
     "tier": 1,
     "grade": "F",
     "tools": [
-      { "name": "deep_search", "descriptionHash": "sha256:…", "flags": ["D1"] }
+      { "name": "deep_search", "descriptionHash": "sha256:…", "source": "live", "findingIds": ["D1"] }
     ],
     "findings": [/* Finding[] */],
     "positiveFlags": [/* PositiveFlag[] */]
-  }]
+  }],
+  "capabilities": [/* ClientCapability[] */],
+  "capabilityTrust": [/* CapabilityTrust[] */],
+  "summary": {
+    "riskScore": 34, "coverageScore": 47, "grade": "D",
+    "counts": { "critical": 1, "high": 2, "medium": 3, "low": 0, "info": 1 }
+  }
 }
 ```
+
+Tool inventory and run metadata:
+
+- `scannerVersion` is the ax-ray version that produced the result (read from `package.json`). `mode` is `static` or `deep`.
+- Each entry in `trust` has a `tools` list, empty when no tool list was available for that server.
+- `descriptionHash` is the SHA-256 of the tool description. The description text itself is never included.
+- `source` is `manifest` for tools read from a static manifest (for example a DXT extension) and `live` for tools returned by `--connect`.
+- `findingIds` lists the deep (`D*`) finding ids that mention the tool.
+- An empty scan prints the same shape, with empty lists, plus a `note` field.
 
 Opt-in `--submit` (later) sends an *anonymized* slice to the [umbrella-brand-TBD]
 registry — server fingerprints + findings + positive flags. Never user
