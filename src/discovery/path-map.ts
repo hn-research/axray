@@ -25,7 +25,9 @@ export type PathClient =
   | "cline"
   | "continue"
   | "vscode"
-  | "zed";
+  | "zed"
+  | "windsurf"
+  | "gemini-cli";
 
 export interface KnownPath {
   client: PathClient;
@@ -42,6 +44,9 @@ export interface KnownPath {
 function home(): string {
   return homedir();
 }
+
+export const windsurfConfigPath = () => join(home(), ".codeium", "windsurf", "mcp_config.json");
+export const geminiConfigPath = () => join(home(), ".gemini", "settings.json");
 
 function appSupport(name: string): () => string | undefined {
   return () => appConfigDir(name);
@@ -228,6 +233,20 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "mcp",
     kind: "file",
     resolve: () => join(home(), ".config", "zed", "settings.json"),
+  },
+  {
+    client: "windsurf",
+    label: "mcp_config.json",
+    feeds: "mcp",
+    kind: "file",
+    resolve: windsurfConfigPath,
+  },
+  {
+    client: "gemini-cli",
+    label: "global settings.json (project settings discovered via find-up)",
+    feeds: "mcp",
+    kind: "file",
+    resolve: geminiConfigPath,
   },
 ];
 

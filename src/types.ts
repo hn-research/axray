@@ -17,6 +17,8 @@ export type SourceClient =
   | "cline"
   | "continue"
   | "zed"
+  | "windsurf"
+  | "gemini-cli"
   | "committed-repo"
   | (string & {});
 
