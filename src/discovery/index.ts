@@ -13,7 +13,9 @@ import {
 import { discoverClineServers } from "./clients/cline.js";
 import { discoverContinueServers } from "./clients/continue.js";
 import { discoverCursor } from "./clients/cursor.js";
+import { discoverGeminiCli } from "./clients/gemini-cli.js";
 import { discoverVsCode } from "./clients/vscode.js";
+import { discoverWindsurf } from "./clients/windsurf.js";
 import { discoverZedServers } from "./clients/zed.js";
 
 export type DiscoveryClient =
@@ -23,7 +25,9 @@ export type DiscoveryClient =
   | "cline"
   | "continue"
   | "vscode"
-  | "zed";
+  | "zed"
+  | "windsurf"
+  | "gemini-cli";
 
 export interface DiscoveryOptions {
   /** Defaults to all v0.1 clients. */
@@ -40,6 +44,8 @@ const ALL: readonly DiscoveryClient[] = [
   "continue",
   "vscode",
   "zed",
+  "windsurf",
+  "gemini-cli",
 ];
 
 export async function discoverServers(
@@ -74,6 +80,8 @@ export async function discoverServers(
   if (want.has("zed")) {
     out.push(...(await discoverZedServers()));
   }
+  if (want.has("windsurf")) out.push(...(await discoverWindsurf()));
+  if (want.has("gemini-cli")) out.push(...(await discoverGeminiCli(opts)));
   return out;
 }
 

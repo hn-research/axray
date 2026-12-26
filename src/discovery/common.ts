@@ -13,6 +13,8 @@ interface ParseCtx {
   source: SourceClient;
   configPath: string;
   configPerms?: string;
+  scope?: string;
+  httpUrlKey?: "httpUrl" | "serverUrl";
 }
 
 export function parseMcpServersBlock(
@@ -28,8 +30,11 @@ export function parseMcpServersBlock(
     if (!isPlainObject(value)) continue;
     const v = value as Record<string, unknown>;
 
-    const url = typeof v["url"] === "string" ? v["url"] : undefined;
+    const remote = ctx.httpUrlKey && v[ctx.httpUrlKey];
+    const httpUrl = typeof remote === "string" ? remote.trim() : undefined;
+    const url = httpUrl || (typeof v["url"] === "string" ? v["url"].trim() : undefined);
     const command = typeof v["command"] === "string" ? v["command"] : undefined;
+    if (!url && !command?.trim()) continue;
     const args = Array.isArray(v["args"])
       ? v["args"].filter((a): a is string => typeof a === "string")
       : undefined;
@@ -42,7 +47,7 @@ export function parseMcpServersBlock(
       : undefined;
 
     const transport: Transport = url
-      ? v["type"] === "http" || v["transport"] === "http"
+      ? httpUrl || v["type"] === "http" || v["transport"] === "http"
         ? "http"
         : "sse"
       : "stdio";
@@ -54,6 +59,7 @@ export function parseMcpServersBlock(
       configPath: ctx.configPath,
     };
     if (ctx.configPerms !== undefined) spec.configPerms = ctx.configPerms;
+    if (ctx.scope !== undefined) spec.scope = ctx.scope;
     if (transport === "stdio") {
       if (command !== undefined) spec.command = command;
       if (args !== undefined) spec.args = args;

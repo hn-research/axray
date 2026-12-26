@@ -10,7 +10,8 @@ npx ax-ray
 
 `ax-ray` discovers the MCP servers and agent-client capability surfaces
 configured on your machine — Claude Desktop (legacy + DXT extensions),
-Cursor, Claude Code, Cline, Continue, Zed — introspects them **read-only**,
+Cursor, Claude Code, Cline, Continue, VS Code, Zed, Windsurf and Gemini CLI —
+introspects them **read-only**,
 and shows you the real picture: what's risky, what's well-attested, and
 what concrete change would narrow the surface.
 
@@ -65,7 +66,7 @@ ax-ray [scan] [options]
 | ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--connect`        | `false`   | **Deep mode.** Opens each discovered MCP server (stdio via spawn, SSE/HTTP via network), calls `tools/list` only — never `tools/call` — under a 15-second per-server timeout. Enables checks D1, D2, D3, P4 against live tool descriptions and input schemas. |
 | `--json`           | `false`   | Machine-readable output. Writes the full `ScanResult` JSON to stdout instead of the terminal report. Exit code semantics unchanged.                                                                                                                           |
-| `--project <path>` | `cwd`     | Project root for project-local config walking (`.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `.claude/settings.json`, `.cursorrules`, `.cursor/rules/*`).                                                                                                |
+| `--project <path>` | `cwd`     | Project root for project-local config walking (`.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `.mcp.json`, `.claude/settings.json`, `.cursorrules`, `.cursor/rules/*`). |
 | `--no-enrich`      | enrich on | Skip npm/registry lookups that feed positive flags P1 (verified repo), P2 (adoption), P3 (pinned + current). Mechanical static checks still fire.                                                                                                             |
 | `--demo`           | `false`   | Use baked-in synthetic data instead of scanning your machine. Pair with `--connect` to also activate the synthetic deep-mode tool surface. Nothing on your machine is read.                                                                                   |
 | `-v`, `--verbose`  | `false`   | Append a **SCAN COVERAGE** section listing every client looked for (found / not-present) and the catalog of every S / P / C / CC / D check.                                                                                                                   |

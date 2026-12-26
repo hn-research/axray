@@ -72,6 +72,8 @@ const CLIENT_MATRIX: { id: string; label: string }[] = [
   { id: "continue", label: "Continue.dev" },
   { id: "vscode", label: "VS Code native MCP" },
   { id: "zed", label: "Zed" },
+  { id: "windsurf", label: "Windsurf" },
+  { id: "gemini-cli", label: "Gemini CLI" },
 ];
 
 const CHECK_CATALOG: { group: string; items: [string, string][] }[] = [
@@ -195,7 +197,7 @@ program
           pc.dim("  No agent configs found on this machine."),
         );
         console.log(
-          pc.dim("  Checked: Claude Desktop · Cursor · Claude Code · Cline · Continue (MCP + native)."),
+          pc.dim(`  Checked: ${CLIENT_MATRIX.map(row => row.label).join(" · ")}.`),
         );
         console.log("");
       }
